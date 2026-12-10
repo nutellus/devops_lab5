@@ -1,0 +1,22 @@
+---
+- name: Nmap scanning with loop
+  hosts: scanners
+  become: true
+
+  tasks:
+    - name: Install Nmap
+      ansible.builtin.apt:
+        name: nmap
+        state: present
+
+    - name: Run Nmap
+      ansible.builtin.command: "nmap {{ item }} -p 80 -oG -"
+      loop: "{{ lookup('file', './targets.txt').splitlines() }}"
+      register: scan_results
+
+    - name: Nmap output
+      ansible.builtin.debug:
+        msg: "{{ item.stdout_lines }}"
+      loop: "{{ scan_results.results }}"
+      loop_control:
+        label: "{{ item.item }}"
