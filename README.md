@@ -7,7 +7,11 @@ Ansible advanced. Работа с переменными.
 ## Ход работы
 
 1. Проверил связь между машинами через ping и ansible ping, получил pong.
+![Проверка связи](01-ping.webp)
+
 2. Создал inventory.ini и targets.txt. Для сканирования взял адреса двух своих виртуалок.
+![Inventory и targets](02-inventory.webp)
+
 3. Сделал playbook.yml. Он устанавливает nmap на второй машине, копирует туда targets.txt и запускает сканирование 80 порта. Результат записывается через register и выводится через debug.
 
 Запуск:
@@ -17,6 +21,8 @@ ansible-playbook -i inventory.ini playbook.yml
 
 В результате обе машины доступны, порт 80 открыт на обеих. ok=5, changed=3, failed=0.
 
+![Первый вариант](03-playbook.webp)
+
 4. Сделал второй вариант playbook_loop.yml. Тут файл с адресами читается через lookup на первой машине и адреса передаются по одному через loop. Результаты также вывел через debug.
 
 ```bash
@@ -24,6 +30,8 @@ ansible-playbook -i inventory.ini playbook_loop.yml
 ```
 
 Получил тот же результат, ok=4, changed=1, failed=0. Nmap повторно не устанавливался так как уже был установлен.
+
+![Второй вариант](04-loop.webp)
 
 ## Вывод
 
