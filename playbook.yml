@@ -1,0 +1,24 @@
+---
+- name: Nmap scanning
+  hosts: scanners
+  become: true
+
+  tasks:
+    - name: Install Nmap
+      ansible.builtin.apt:
+        name: nmap
+        state: present
+        update_cache: yes
+
+    - name: Copy targets file
+      ansible.builtin.copy:
+        src: targets.txt
+        dest: /tmp/targets.txt
+
+    - name: Run Nmap
+      ansible.builtin.command: nmap -iL /tmp/targets.txt -p 80 -oG -
+      register: scan_results
+
+    - name: Nmap output
+      ansible.builtin.debug:
+        var: scan_results.stdout_lines
