@@ -2,37 +2,62 @@
 
 Ansible advanced. Работа с переменными.
 
-Использовал те же две виртуалки что и в 4 лабе. На первой (10.0.2.15) установлен Ansible, вторая (10.0.2.4) управляется через пользователя runner.
-
 ## Ход работы
 
-1. Проверил связь между машинами через ping и ansible ping, получил pong.
-![Проверка связи](01-ping.webp)
+Использовал те же две виртуалки что и в 4 лабе (10.0.2.15 и 10.0.2.4).
 
-2. Создал inventory.ini и targets.txt. Для сканирования взял адреса двух своих виртуалок.
-![Inventory и targets](02-inventory.webp)
+Создал каталог и проверил связь между машинами.
 
-3. Сделал playbook.yml. Он устанавливает nmap на второй машине, копирует туда targets.txt и запускает сканирование 80 порта. Результат записывается через register и выводится через debug.
-
-Запуск:
 ```bash
+mkdir -p ~/lab-ansible5
+cd ~/lab-ansible5
+ping -c 3 10.0.2.4
+ansible all -i '10.0.2.4,' -u runner -m ping
+```
+
+Получил pong.
+
+В [inventory.ini](inventory.ini) указал вторую ВМ.
+
+```ini
+[scanners]
+10.0.2.4 ansible_user=runner
+```
+
+В [targets.txt](targets.txt) записал адреса обеих виртуалок.
+
+```text
+10.0.2.15
+10.0.2.4
+```
+
+```bash
+ansible scanners -i inventory.ini -m ping
+```
+
+## Первый вариант
+
+В [playbook.yml](playbook.yml) прописал установку nmap и копирование файла с адресами на вторую ВМ.
+
+Для сканирования использовал nmap с параметрами -iL, -p 80 и -oG. Результат сохранил через register и вывел через debug.
+
+```bash
+ansible-playbook -i inventory.ini playbook.yml --syntax-check
 ansible-playbook -i inventory.ini playbook.yml
 ```
 
-В результате обе машины доступны, порт 80 открыт на обеих. ok=5, changed=3, failed=0.
+Обе машины доступны, на обеих открыт 80 порт. Получил ok=5, changed=3, failed=0.
 
-![Первый вариант](03-playbook.webp)
+## Второй вариант
 
-4. Сделал второй вариант playbook_loop.yml. Тут файл с адресами читается через lookup на первой машине и адреса передаются по одному через loop. Результаты также вывел через debug.
+В [playbook_loop.yml](playbook_loop.yml) сделал сканирование через loop. Файл targets.txt читается через lookup на первой ВМ, адреса передаются по одному.
 
 ```bash
 ansible-playbook -i inventory.ini playbook_loop.yml
 ```
 
-Получил тот же результат, ok=4, changed=1, failed=0. Nmap повторно не устанавливался так как уже был установлен.
-
-![Второй вариант](04-loop.webp)
+Nmap уже установлен поэтому повторной установки не было. Результаты сканирования те же, ok=4, changed=1, failed=0.
 
 ## Вывод
 
-Попробовал два способа передачи целей для nmap и работу с результатами команд через register. Оба плейбука отработали без ошибок.
+Сделал два варианта плейбука для сканирования через nmap, поработал с register, debug и loop.
